@@ -164,47 +164,10 @@ Both `as:Service` and `as:Application` exist. In this example I am using `as:Ser
 
 **Note**: It probably makes sense to have a separate URL for the followers collection, e.g. `"followers": "https://skohub.io/followers?subject=http://w3id.org/class/hochschulkompass/S79#"`
 
-## Sending notifications to an Inbox
-
-### ActivityPub-compliant notifications
-
-If meassage to a subject's inbox need to be comply with the ActivityPub specification, the question arises which activity to use for this: `Add`, `Create` or other?
-
-#### Notification about new resource sent to the subject
-
-The example is using `Add` but I am not sure that this is intended use.
-
-```JSON
-{
-  "@context": "https://www.w3.org/ns/activitystreams",
-  "id": "https://example.org/announce/123",
-  "summary": "Teacher A announces a new learning resource for Informationstechnik",
-  "type": "Add",
-  "actor": {
-    "type": "Person",
-    "id": "http://example.org/user/124",
-    "name": "Teacher A"
-  },
-  "target": "https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
-  "object": {
-    "type": "CreativeWork",
-    "id": "https://example.org/oer/123",
-    "creator": "http://example.org/whoever",
-    "title": "OER in topic Informationstechnik",
-    "dateCreated": "2019-03-01",
-    "datePublished": "2019-07-01",
-    "about": [
-      "http://w3id.org/class/hochschulkompass/S79#",
-      "http://d-nb.info/gnd/4430243-5"
-     ]
-  }
-}
-```
-
 
 ## Forwarding notification to followers
 
-Here, the `Announce` action probably makes sense, being characterized like this [in the spec](https://www.w3.org/TR/activitypub/#announce-activity-inbox):
+The `Announce` action probably makes sense here, being characterized like this [in the spec](https://www.w3.org/TR/activitypub/#announce-activity-inbox):
 
 > The Announce activity is effectively what is known as "sharing", "reposting", or "boosting" in other social networks.
 
@@ -245,3 +208,52 @@ Here, the `Announce` action probably makes sense, being characterized like this 
   }
 }
 ```
+
+## Sending notifications to an Inbox
+
+One question to decide is how we want people to send notifications about new resources to the inbox. Should this process be ActivityPub-compliant or not? If yes, how should it be implemented?
+
+### ActivityPub-compliant notifications
+
+If meassage to a subject's inbox need to be comply with the ActivityPub specification, the question arises which activity to use for this: `Add`, `Create` or maybe `Announce`?
+
+From the wording, `Announce` seems the best to use:
+
+> Indicates that the actor is calling the target's attention the object.
+
+Howeverm as `Announce` also is charaterized as "sharing" or "boosting" it sounds more like a it applies to an `as:Object` being shared. But we just want to share a web resource in general via its metadata.
+
+#### Notification about new resource sent to the subject
+
+The example is using `Add` but I am not sure that this is intended use.
+
+```JSON
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "id": "https://example.org/announce/123",
+  "summary": "Teacher A announces a new learning resource for Informationstechnik",
+  "type": "Add",
+  "actor": {
+    "type": "Person",
+    "id": "http://example.org/user/124",
+    "name": "Teacher A"
+  },
+  "target": "https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
+  "object": {
+    "type": "CreativeWork",
+    "id": "https://example.org/oer/123",
+    "creator": "http://example.org/whoever",
+    "title": "OER in topic Informationstechnik",
+    "dateCreated": "2019-03-01",
+    "datePublished": "2019-07-01",
+    "about": [
+      "http://w3id.org/class/hochschulkompass/S79#",
+      "http://d-nb.info/gnd/4430243-5"
+     ]
+  }
+}
+```
+
+### Non-ActivityPub- but LDN-compliant version
+
+This approach would make it simpler.
