@@ -57,7 +57,7 @@ Note, that the use of `subject` is temporary as parameter to indicate the concep
 
 ### Optional: HTTP Header
 
-As is alread implemented: `Link: <https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#>; rel=http://www.w3.org/ns/ldp#inbox`
+As is already implemented: `Link: <https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#>; rel=http://www.w3.org/ns/ldp#inbox`
 
 ## Users/clients as `as:Agent`
 
