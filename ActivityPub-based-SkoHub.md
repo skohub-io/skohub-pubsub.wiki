@@ -53,7 +53,9 @@ Afterwards I will discuss different options for notifying a subject about a new 
 }
 ```
 
-Note, that the use of `subject` is temporary as parameter to indicate the concept or element of a KOS the inbox/outbox belongs to. There are probably better name choices.
+Notes:
+- Besides the `inbox`/`outbox` statements, the type `as:Object` is added to the concepts
+- The use of `subject` is temporary for the parameter to indicate the concept or element of a KOS the inbox/outbox belongs to. There are probably better name choices.
 
 ### Optional: HTTP Header
 
