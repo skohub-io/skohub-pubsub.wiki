@@ -258,4 +258,19 @@ The example is using `Add` but I am not sure that this is intended use.
 
 ### Non-ActivityPub- but LDN-compliant version
 
-This approach would make it simpler.
+This approach would make it simpler as we could just open the inbox for resource metadata to be dropped there, e.g. just:
+
+```json
+{
+    "type": "CreativeWork",
+    "id": "https://example.org/oer/123",
+    "creator": "http://example.org/whoever",
+    "title": "OER in topic Informationstechnik",
+    "dateCreated": "2019-03-01",
+    "datePublished": "2019-07-01",
+    "about": [
+      "http://w3id.org/class/hochschulkompass/S79#",
+      "http://d-nb.info/gnd/4430243-5"
+     ]
+}
+```
