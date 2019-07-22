@@ -217,13 +217,13 @@ One question to decide is how we want people to send notifications about new res
 
 ### ActivityPub-compliant notifications
 
-If meassage to a subject's inbox need to be comply with the ActivityPub specification, the question arises which activity to use for this: `Add`, `Create` or maybe `Announce`?
+If messages to a subject's inbox need to comply with the ActivityPub specification, the question arises which activity to use for this: `Add`, `Create` or maybe `Announce`?
 
 From the wording, `Announce` seems the best to use:
 
 > Indicates that the actor is calling the target's attention the object.
 
-Howeverm as `Announce` also is charaterized as "sharing" or "boosting" it sounds more like a it applies to an `as:Object` being shared. But we just want to share a web resource in general via its metadata.
+However, as `Announce` also is characterized as "sharing" or "boosting" it sounds more like a it applies to an `as:Object` being shared. But we just want to share a web resource in general via its metadata.
 
 #### Notification about new resource sent to the subject
 
