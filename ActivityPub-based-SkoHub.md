@@ -110,11 +110,11 @@ Both `as:Service` and `as:Application` exist. In this example I am using `as:Ser
 
 ```json
 {
-	"@context": "https://www.w3.org/ns/activitystreams#",
-	"id": "https://example.org/user/123/my-second-follow",
-	"type": "Follow",
-	"actor": "https://example.org/service/123",
-	"object": "http://w3id.org/class/hochschulkompass/S79#"
+   "@context":"https://www.w3.org/ns/activitystreams#",
+   "id":"https://example.org/user/123/my-second-follow",
+   "type":"Follow",
+   "actor":"https://example.org/service/123",
+   "object":"http://w3id.org/class/hochschulkompass/S79#"
 }
 ```
 
