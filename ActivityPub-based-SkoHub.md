@@ -1,12 +1,3 @@
-## Terminology
-
-In this page we are using the terminology from SKOS and ActivityPub  
-/ActivityStreams:
-
-- [Actor](https://www.w3.org/TR/activitystreams-vocabulary/#actor-types)
--
-
-
 ## Introduction
 
 On this wiki page we reflect on the details for implementing [#16 Switch to ActivityPub for subscriptions](https://github.com/hbz/skohub-pubsub/issues/16).
