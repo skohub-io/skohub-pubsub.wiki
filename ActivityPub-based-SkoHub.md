@@ -1,5 +1,3 @@
-## Introduction
-
 On this wiki page we reflect on the details for implementing [#16 Switch to ActivityPub for subscriptions](https://github.com/hbz/skohub-pubsub/issues/16).
 
 ## General approach
