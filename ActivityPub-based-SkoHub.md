@@ -1,50 +1,58 @@
-**Note! This has to be reworked from ground up as I did not understand some basic things about ActivityPub shile writing this.**
+## Terminology
 
----
+In this page we are using the terminology from SKOS and ActivityPub  
+/ActivityStreams:
 
-This wiki page reflects on the details of implementing [#16 Switch to ActivityPub for subscriptions](https://github.com/hbz/skohub-pubsub/issues/16).
+- [Actor](https://www.w3.org/TR/activitystreams-vocabulary/#actor-types)
+-
 
-I start with the things we will definitely need:
 
-1. inbox and outbox for subjects
-1. Users/clients being `as:Agent`s
-1. Follow requests by clients and maintaining a `followers` collection
+## Introduction
 
-Afterwards I will discuss different options for notifying a subject about a new resource that is about it.
+On this wiki page we reflect on the details for implementing [#16 Switch to ActivityPub for subscriptions](https://github.com/hbz/skohub-pubsub/issues/16).
 
-## Inbox & Outbox for subjects
+## General approach
 
-### JSON-LD
+### Actors
+
+SkoHub assumes three actors (all human or applications) for pubsub:
+
+1. Each concept in a concept scheme is also typed as `as:Service` and gets an inbox and an outbox.
+2. A publisher wants to announce a resource via SkoHub by addressing a concept. Each publisher has to be one of five [ActivityStreams types of actor](https://www.w3.org/TR/activitystreams-core/#actors) and declare an inbox and outbox.
+3. A subscriber follows one or more concepts to get notifications about new resources referencing them. Each subscriber has to be one of five [ActivityStreams types of actor](https://www.w3.org/TR/activitystreams-core/#actors) and declare an inbox and outbox.
+
+**N.B.**
+To be clear, publishers/subscribers are **not** be managed by SkoHub but by external applications.
+
+### Activities
+
+For publication and subscription via SkoHub, the following ActivityPub mechanisms are used:
+
+0. Subscription to a concept is done with the `as:Follow` activity.
+1. Publishers will address a concept their resource is about using `as:to`/`as:cc` and an `as:tag` object of type `as:Mention`.
+2. Concepts will inform their followers with an `as:Announce` having an Activity mentioning them as `as:object`.
+
+## Examples
+
+### Actors
+
+#### Concept
 
 ```json
 {
    "@context":{
       "@vocab": "http://www.w3.org/ns/activitystreams#",
-      "broader":"http://www.w3.org/2004/02/skos/core#broader",
-      "Concept":"http://www.w3.org/2004/02/skos/core#Concept",
-      "ConceptScheme":"http://www.w3.org/2004/02/skos/core#ConceptScheme",
-      "hasTopConcept":{
-         "@id":"http://www.w3.org/2004/02/skos/core#hasTopConcept",
-         "@container":"@set"
-      },
-      "inScheme":"http://www.w3.org/2004/02/skos/core#inScheme",
-      "narrower":{
-        "@id":"http://www.w3.org/2004/02/skos/core#narrower",
-        "@container":"@set"
-      },
-      "notation":{
-        "@id":"http://www.w3.org/2004/02/skos/core#notation",
-        "@container":"@set"
-      }
+      "skos":"http://www.w3.org/2004/02/skos/core#"
     },
    "id":"http://w3id.org/class/hochschulkompass/S79#",
-   "prefLabel":"Informationstechnik",
+   "name":"Informationstechnik",
+   "skos:prefLabel":"Informationstechnik",
    "type":[
-      "Concept",
-      "Object"
+      "skos:Concept",
+      "Service"
    ],
-   "broader": "http://w3id.org/class/hochschulkompass/B74#",
-   "inScheme": "http://w3id.org/class/hochschulkompass/scheme#",
+   "skos:broader": "http://w3id.org/class/hochschulkompass/B74#",
+   "skos:inScheme": "http://w3id.org/class/hochschulkompass/scheme#",
    "inbox":"https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
    "outbox":"https://skohub.io/outbox?subject=http://w3id.org/class/hochschulkompass/S79#",
    "followers": {
@@ -58,21 +66,34 @@ Afterwards I will discuss different options for notifying a subject about a new 
 ```
 
 Notes:
-- Besides the `inbox`/`outbox` statements, the type `as:Object` is added to the concepts
+- As noted above, besides the `inbox`/`outbox` statements, the type `as:Service` is added to each concept.
 - The use of `subject` is temporary for the parameter to indicate the concept or element of a KOS the inbox/outbox belongs to. There are probably better name choices.
 
-### Optional: HTTP Header
+#### Publisher
 
-As is already implemented: `Link: <https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#>; rel=http://www.w3.org/ns/ldp#inbox`
+A person as example publisher.
 
-## Users/clients as `as:Agent`
+```json
+{
+   "@context":"https://www.w3.org/ns/activitystreams#",
+   "type":"Person",
+   "id":"http://example.org/user/124",
+   "following":{
+      "summary":"Teacher A's Following Collection",
+      "type":"Collection",
+      "totalItems":0,
+      "items":[
+      ]
+   },
+   "inbox":"https://example.org/user/alice/inbox",
+   "outbox":"https://example.org/user/alice/outbox",
+   "preferredUsername":"Teacher A"
+}
+```
 
-**N.B.**
-To be clear, users/subscribers shouldn't be managed by SkoHub but by external applications.
+#### Subscriber
 
-### Service
-
-Both `as:Service` and `as:Application` exist. In this example I am using `as:Service` for an example indexing service that drives a discovery service for IT-related material.
+An application as example subscriber. Both `as:Service` and `as:Application` exist. In this example `as:Service` is used for an example indexing service that drives a discovery service for IT-related material.
 
 ```json
 {
@@ -92,27 +113,12 @@ Both `as:Service` and `as:Application` exist. In this example I am using `as:Ser
    "preferredUsername":"Informatik Indexing Service"
 }
 ```
+### Activities
 
-### User
+#### Subscription with Follow Activity
 
-```json
-{
-   "@context":"https://www.w3.org/ns/activitystreams#",
-   "type":"Person",
-   "id":"https://example.org/user/alice",
-   "following":{
-      "summary":"Alice's Following Collection",
-      "type":"Collection",
-      "totalItems":0,
-      "items":[
-      ]
-   },
-   "inbox":"https://example.org/user/alice/inbox",
-   "outbox":"https://example.org/user/alice/outbox",
-   "preferredUsername":"Alice"
-}
-```
-## Subscription: User/service makes follow request
+See also [https://www.w3.org/TR/activitypub/#follow-activity-outbox](https://www.w3.org/TR/activitypub/#follow-activity-outbox).
+
 
 ```json
 {
@@ -124,37 +130,23 @@ Both `as:Service` and `as:Application` exist. In this example I am using `as:Ser
 }
 ```
 
-## Subscription: SkoHub adds subscriber to `followers` collection
+Subscriber is added to `as:followers` collection of concept:
 
 ```json
 {
    "@context":{
       "@vocab": "http://www.w3.org/ns/activitystreams#",
-      "broader":"http://www.w3.org/2004/02/skos/core#broader",
-      "Concept":"http://www.w3.org/2004/02/skos/core#Concept",
-      "ConceptScheme":"http://www.w3.org/2004/02/skos/core#ConceptScheme",
-      "hasTopConcept":{
-         "@id":"http://www.w3.org/2004/02/skos/core#hasTopConcept",
-         "@container":"@set"
-      },
-      "inScheme":"http://www.w3.org/2004/02/skos/core#inScheme",
-      "narrower":{
-        "@id":"http://www.w3.org/2004/02/skos/core#narrower",
-        "@container":"@set"
-      },
-      "notation":{
-        "@id":"http://www.w3.org/2004/02/skos/core#notation",
-        "@container":"@set"
-      }
+      "skos":"http://www.w3.org/2004/02/skos/core#"
     },
    "id":"http://w3id.org/class/hochschulkompass/S79#",
-   "prefLabel":"Informationstechnik",
+   "name":"Informationstechnik",
+   "skos:prefLabel":"Informationstechnik",
    "type":[
-      "Concept",
-      "Object"
+      "skos:Concept",
+      "Service"
    ],
-   "broader": "http://w3id.org/class/hochschulkompass/B74#",
-   "inScheme": "http://w3id.org/class/hochschulkompass/scheme#",
+   "skos:broader": "http://w3id.org/class/hochschulkompass/B74#",
+   "skos:inScheme": "http://w3id.org/class/hochschulkompass/scheme#",
    "inbox":"https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
    "outbox":"https://skohub.io/outbox?subject=http://w3id.org/class/hochschulkompass/S79#",
    "followers": {
@@ -163,15 +155,96 @@ Both `as:Service` and `as:Application` exist. In this example I am using `as:Ser
       "totalItems":1,
       "items":[
         "https://example.org/service/123"
+
       ]
    }
 }
 ```
 
-**Note**: It probably makes sense to have a separate URL for the followers collection, e.g. `"followers": "https://skohub.io/followers?subject=http://w3id.org/class/hochschulkompass/S79#"`
+**Note**: It probably makes sense to have a separate URL for the followers collection, e.g. `"followers": "https://skohub.io/followers?subject=http://w3id.org/class/hochschulkompass/S79#"`. Mastodon does it similarly, see e.g. [https://openbiblio.social/@acka47.json](https://openbiblio.social/@acka47.json).
 
 
-## Forwarding notification to followers
+#### Notification about new resource sent to the subject
+
+
+```JSON
+{
+   "@context":"https://www.w3.org/ns/activitystreams",
+   "id":"https://example.org/activity/publish/123",
+   "summary":"Teacher A announces a new learning resource for Informationstechnik",
+   "type":"Create",
+   "actor":{
+      "type":"Person",
+      "id":"http://example.org/user/124",
+      "name":"Teacher A"
+   },
+   "object":{
+      "id":"https://example.org/publish/123",
+      "type":"Document",
+      "published":"2019-09-22T20:26:05Z",
+      "url":"https://example.org/publish/123.html",
+      "attributedTo":"http://example.org/user/124",
+      "to":[
+         "http://w3id.org/class/hochschulkompass/S79#"
+      ],
+      "sensitive":false,
+      "content":"<p>A HTMl representation of the description for the resource</p>",
+      "attachment":[
+         {
+            "type":"PropertyValue",
+            "name":"type",
+            "value":"CreativeWork"
+         },
+         {
+            "type":"PropertyValue",
+            "name":"id",
+            "value":"https://example.org/oer/123"
+         },
+         {
+            "type":"PropertyValue",
+            "name":"creator",
+            "value":"http://example.org/whoever"
+         },
+         {
+            "type":"PropertyValue",
+            "name":"title",
+            "value":"OER with topic Informationstechnik"
+         },
+         {
+            "type":"PropertyValue",
+            "name":"dateCreated",
+            "value":"2019-03-01"
+         },
+         {
+            "type":"PropertyValue",
+            "name":"datePublished",
+            "value":"2019-07-01"
+         },
+         {
+            "type":"PropertyValue",
+            "name":"about",
+            "value":"http://w3id.org/class/hochschulkompass/S79#"
+         },
+         {
+            "type":"PropertyValue",
+            "name":"about",
+            "value":"http://d-nb.info/gnd/4430243-5"
+         }
+      ],
+      "tag":[
+         {
+            "type":"Mention",
+            "href":"http://w3id.org/class/hochschulkompass/S79#",
+            "name":"Informationstechnik"
+         }
+      ]
+   }
+}
+```
+
+As you can see, in this example the actual metadata of the resource is transported in the `as:attachment` array. There might be a bettr way to do this, though.
+
+## Announcing notification to followers
 
 The `Announce` action probably makes sense here, being characterized like this [in the spec](https://www.w3.org/TR/activitypub/#announce-activity-inbox):
 
@@ -229,36 +302,7 @@ From the wording, `Announce` seems the best to use:
 
 However, as `Announce` also is characterized as "sharing" or "boosting" it sounds more like a it applies to an `as:Object` being shared. But we just want to share a web resource in general via its metadata.
 
-#### Notification about new resource sent to the subject
 
-The example is using `Add` but I am not sure that this is intended use.
-
-```JSON
-{
-  "@context": "https://www.w3.org/ns/activitystreams",
-  "id": "https://example.org/announce/123",
-  "summary": "Teacher A announces a new learning resource for Informationstechnik",
-  "type": "Add",
-  "actor": {
-    "type": "Person",
-    "id": "http://example.org/user/124",
-    "name": "Teacher A"
-  },
-  "target": "https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
-  "object": {
-    "type": "CreativeWork",
-    "id": "https://example.org/oer/123",
-    "creator": "http://example.org/whoever",
-    "title": "OER in topic Informationstechnik",
-    "dateCreated": "2019-03-01",
-    "datePublished": "2019-07-01",
-    "about": [
-      "http://w3id.org/class/hochschulkompass/S79#",
-      "http://d-nb.info/gnd/4430243-5"
-     ]
-  }
-}
-```
 
 ### Non-ActivityPub- but LDN-compliant version
 
