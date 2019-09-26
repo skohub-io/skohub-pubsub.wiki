@@ -46,13 +46,7 @@ For publication and subscription via SkoHub, the following ActivityPub mechanism
    "skos:inScheme": "http://w3id.org/class/hochschulkompass/scheme#",
    "inbox":"https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
    "outbox":"https://skohub.io/outbox?subject=http://w3id.org/class/hochschulkompass/S79#",
-   "followers": {
-     "summary":"Followers of \"Informationstechnik\"",
-      "type":"Collection",
-      "totalItems":0,
-      "items":[
-      ]
-   }
+   "followers": "https://skohub.io/followers?subject=http://w3id.org/class/hochschulkompass/S79#"
 }
 ```
 
@@ -157,7 +151,6 @@ Subscriber is added to `as:followers` collection of concept:
 
 #### Notification about new resource sent to the subject
 
-
 ```JSON
 {
    "@context":"https://www.w3.org/ns/activitystreams",
@@ -235,67 +228,7 @@ Subscriber is added to `as:followers` collection of concept:
 
 As you can see, in this example the actual metadata of the resource is transported in the `as:attachment` array. There might be a bettr way to do this, though.
 
-## Announcing notification to followers
-
-The `Announce` action probably makes sense here, being characterized like this [in the spec](https://www.w3.org/TR/activitypub/#announce-activity-inbox):
-
-> The Announce activity is effectively what is known as "sharing", "reposting", or "boosting" in other social networks.
-
-```JSON
-{
-  "@context": "https://www.w3.org/ns/activitystreams",
-  "summary": "Teacher A announces a new learning resource for Informationstechnik",
-  "type": "Announce",
-  "actor": {
-    "type": "Person",
-    "id": "http://example.org/user/124",
-    "name": "Teacher A"
-  },
-  "to": [ "https://example.org/service/123" ],
-  "object": {
-    "@context": "https://www.w3.org/ns/activitystreams",
-    "id": "https://example.org/announce/123",
-    "summary": "Teacher A announces a new learning resource for Informationstechnik",
-    "type": "Add",
-    "actor": {
-      "type": "Person",
-      "id": "http://example.org/user/124",
-      "name": "Teacher A"
-    },
-    "target": "https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
-    "object": {
-      "type": "CreativeWork",
-      "id": "https://example.org/oer/123",
-      "creator": "http://example.org/whoever",
-      "title": "OER in topic Informationstechnik",
-      "dateCreated": "2019-03-01",
-      "datePublished": "2019-07-01",
-      "about": [
-        "http://w3id.org/class/hochschulkompass/S79#",
-        "http://d-nb.info/gnd/4430243-5"
-       ]
-    }
-  }
-}
-```
-
-## Sending notifications to an Inbox
-
-One question to decide is how we want people to send notifications about new resources to the inbox. Should this process be ActivityPub-compliant or not? If yes, how should it be implemented?
-
-### ActivityPub-compliant notifications
-
-If messages to a subject's inbox need to comply with the ActivityPub specification, the question arises which activity to use for this: `Add`, `Create` or maybe `Announce`?
-
-From the wording, `Announce` seems the best to use:
-
-> Indicates that the actor is calling the target's attention the object.
-
-However, as `Announce` also is characterized as "sharing" or "boosting" it sounds more like a it applies to an `as:Object` being shared. But we just want to share a web resource in general via its metadata.
-
-
-
-### Non-ActivityPub- but LDN-compliant version
+**Non-ActivityPub- but LDN-compliant version**
 
 This approach would make it simpler as we could just open the inbox for resource metadata to be dropped there, e.g. just:
 
@@ -311,5 +244,27 @@ This approach would make it simpler as we could just open the inbox for resource
       "http://w3id.org/class/hochschulkompass/S79#",
       "http://d-nb.info/gnd/4430243-5"
      ]
+}
+```
+
+#### Announcing publication to followers
+
+The `Announce` action is characterized like this [in the spec](https://www.w3.org/TR/activitypub/#announce-activity-inbox):
+
+> The Announce activity is effectively what is known as "sharing", "reposting", or "boosting" in other social networks.
+
+```JSON
+{
+   "id":"https://skohub.io/outbox/123?subject=http://w3id.org/class/hochschulkompass/S79#",
+   "type":"Announce",
+   "actor":"http://w3id.org/class/hochschulkompass/S79#",
+   "published":"2019-09-22T20:26:55Z",
+   "to":[
+      "https://skohub.io/followers?subject=http://w3id.org/class/hochschulkompass/S79#"
+   ],
+   "cc":[
+      "https://www.w3.org/ns/activitystreams#Public"
+   ],
+   "object":"https://example.org/activity/publish/123"
 }
 ```
