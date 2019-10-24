@@ -8,7 +8,7 @@ SkoHub assumes three actors (all human or applications) for pubsub:
 
 1. Each concept in a concept scheme ~is also typed as `as:Service` and~ gets an inbox and an outbox.
 2. A publisher wants to announce a resource via SkoHub by addressing a concept. Each publisher has to be one of five [ActivityStreams types of actor](https://www.w3.org/TR/activitystreams-core/#actors) and declare an inbox and outbox.
-3. A subscriber follows one or more concepts to get notifications about new resources referencing them. Each subscriber has to be one of five [ActivityStreams types of actor](https://www.w3.org/TR/activitystreams-core/#actors) and declare an inbox and outbox.
+3. A subscriber follows one or more concepts to get notifications about new resources referencing them. Each subscriber has to ~be one of five [ActivityStreams types of actor](https://www.w3.org/TR/activitystreams-core/#actors) and~ declare an inbox ~and outbox~.
 
 **N.B.**
 To be clear, publishers/subscribers are **not** be managed by SkoHub but by external applications.
