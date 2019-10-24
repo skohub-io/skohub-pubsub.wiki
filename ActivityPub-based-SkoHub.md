@@ -17,9 +17,9 @@ To be clear, publishers/subscribers are **not** be managed by SkoHub but by exte
 
 For publication and subscription via SkoHub, the following ActivityPub mechanisms are used:
 
-0. Subscription to a concept is done with the `as:Follow` activity.
-1. Publishers will address a concept their resource is about using `as:to`/`as:cc` and an `as:tag` object of type `as:Mention`.
-2. Concepts will inform their followers with an `as:Announce` having an Activity mentioning them as `as:object`.
+1. Subscription to a concept is done with the `as:Follow` activity.
+2. Publishers will address a concept their resource is about using `as:to`/`as:cc` and an `as:tag` object of type `as:Mention`.
+3. Concepts will inform their followers with an `as:Announce` having an Activity mentioning them as `as:object`.
 
 ## Examples
 
