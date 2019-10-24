@@ -37,13 +37,12 @@ For publication and subscription via SkoHub, the following ActivityPub mechanism
    "name":"Informationstechnik",
    "skos:prefLabel":"Informationstechnik",
    "type":[
-      "skos:Concept",
-      "Service"
+      "skos:Concept"
    ],
    "skos:broader": "http://w3id.org/class/hochschulkompass/B74#",
    "skos:inScheme": "http://w3id.org/class/hochschulkompass/scheme#",
-   "inbox":"https://skohub.io/inbox?subject=http://w3id.org/class/hochschulkompass/S79#",
-   "outbox":"https://skohub.io/outbox?subject=http://w3id.org/class/hochschulkompass/S79#",
+   "inbox":"https://skohub.io/inbox?actor=http://w3id.org/class/hochschulkompass/S79#",
+   "outbox":"https://skohub.io/outbox?actor=http://w3id.org/class/hochschulkompass/S79#",
    "followers": "https://skohub.io/followers?subject=http://w3id.org/class/hochschulkompass/S79#"
 }
 ```
